@@ -37,6 +37,7 @@ label{display:block;font-size:13px;font-weight:700;margin:14px 0 7px}input{width
 footer{text-align:center;color:#9aa3b3;font-size:11px;padding:18px}
 @media(max-width:760px){main{padding:18px 12px 90px}.swipe-layout{grid-template-columns:1fr}.side{display:none}.hero-photo{height:330px}.panel{padding:20px}.profiles{gap:7px}.profile{font-size:13px}.avatar{width:45px;height:45px}.header-right{font-size:11px}}
 /* beelden: voorkant, van boven, kaart */
+iframe.hero-photo,iframe.modal-img{border:0}.shield{position:absolute;inset:0;cursor:pointer}.modal-view .shield{display:none}
 .hero-photo{height:400px}.view-front{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#e9edf4;color:var(--ink);text-align:center;padding:20px}.view-front .avatar{margin:0;background:white}
 .mark{position:absolute;left:50%;top:50%;pointer-events:none}.mark.ring{width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 2px var(--pink),0 0 12px #0006}.mark.pin::before{content:"";position:absolute;width:26px;height:26px;left:-13px;top:-32px;background:var(--pink);border:3px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px #0005}
 .credit{position:absolute;left:8px;bottom:8px;font-size:10px;background:#ffffffd9;color:#3c465a;border-radius:5px;padding:2px 6px}.mini-photo,.modal-view{overflow:hidden}.mini-img{width:100%;height:155px;object-fit:cover;display:block}.mini-photo .ring{width:46px;height:46px;margin:-23px 0 0 -23px}.mini-links{display:flex;gap:8px;flex-wrap:wrap}.modal-view{position:relative;border-radius:13px;margin:8px 0;background:#e6e9ef}.modal .modal-img{display:block;width:100%;height:290px;margin:0;border-radius:0}
@@ -124,7 +125,7 @@ a.btn{text-decoration:none;text-align:center}.card-links{display:grid;grid-templ
 <div id="modalHost"></div>
 <div id="matchHost"></div>
 <div id="toastHost" aria-live="polite"></div>
-<footer>HuisMatch · Prototype · Luchtfoto's en kaart: © Digitaal Vlaanderen · Niet verbonden aan de vermelde immokantoren</footer>
+<footer>HuisMatch · Prototype · Luchtfoto's en kaart: © Digitaal Vlaanderen · Voorkant: Google Street View (kan ouder zijn) · Niet verbonden aan de vermelde immokantoren</footer>
 <script>
 /* ============================================================
    KOPPELING TUSSEN TOESTELLEN
@@ -148,25 +149,21 @@ const PROFILES = {
   others:       {name:"Others",       icon:"✨", partner:null}
 };
 
-/* GOOGLE STREET VIEW (beeld van de voorkant)
-   Plak hier een Google Maps-sleutel met "Street View Static API" aan.
-   Beperk de sleutel in Google Cloud tot https://p3t3rtr.github.io/*
-   Zonder sleutel toont de app een knop naar Street View. */
-const googleMapsKey = "";
-
 /* Woningen: enkel feiten en een link naar de advertentie.
    lat/lon komen uit het Vlaamse adressenregister (geo.api.vlaanderen.be/geolocation).
+   "front" = [Street View-beeld, lat, lon, kijkrichting], uit Google Maps > Delen > Kaart insluiten.
+   Laat "front" weg als er geen goed beeld is; dan toont de app een knop naar Street View.
    "checked" = datum waarop prijs en link gecontroleerd zijn. */
 const HOUSES = [
- {"id": "dewaele-26239", "title": "Maltadries 8", "city": "Desselgem", "zip": 8792, "price": 365000, "beds": 3, "baths": null, "area": 149, "epc": "A", "lat": 50.88551952790245, "lon": 3.361663795161188, "agency": "Dewaele", "url": "https://www.dewaele.com/nl/te-koop/8792-desselgem/huis/recent-halfopen-huis-met-3-kamers-te-koop-in-desselgem-d8790-26239-200993", "checked": "20/12/2026"},
- {"id": "immoscoop-1SCHX", "title": "Kapel ter Bede 60", "city": "Kortrijk", "zip": 8500, "price": 310000, "beds": 3, "baths": 1, "area": 125, "epc": "C", "lat": 50.822620368080386, "lon": 3.294599463237883, "agency": "Immoscoop", "url": "https://www.immoscoop.be/te-koop/8500-kortrijk/1SCHX", "checked": "20/12/2026"},
- {"id": "dewaele-e0756", "title": "Balsemboomstraat 69", "city": "Brugge", "zip": 8000, "price": 349000, "beds": 4, "baths": null, "area": 140, "epc": "C", "lat": 51.20982515594777, "lon": 3.238834144859023, "agency": "Dewaele", "url": "https://www.dewaele.com/nl/te-koop/8000-brugge/huis/karaktervol-huis-met-4-slaapkamers-te-koop-in-brugge-d8000-e0756-270028", "checked": "20/12/2026"},
- {"id": "dewaele-26276", "title": "Edmond Van Der Scheldenstraat 19", "city": "Roeselare", "zip": 8800, "price": 399000, "beds": 4, "baths": null, "area": 206, "epc": "C", "lat": 50.92850618391183, "lon": 3.170729510417679, "agency": "Dewaele", "url": "https://www.dewaele.com/nl/te-koop/8800-roeselare/huis/alleenstaande-woning-te-rumbeke-d8800-26276-272003", "checked": "20/12/2026"},
- {"id": "immoscoop-1S961", "title": "Koningin Elisabethlaan 7", "city": "Kortrijk", "zip": 8500, "price": 299000, "beds": 3, "baths": 1, "area": 155, "epc": "B", "lat": 50.83623491207943, "lon": 3.261693095412554, "agency": "Immoscoop", "url": "https://www.immoscoop.be/te-koop/8500-kortrijk/1S961", "checked": "20/12/2026"},
- {"id": "dewaele-26151", "title": "Jules Peurquaetstraat 45", "city": "Oostende", "zip": 8400, "price": 249000, "beds": 4, "baths": null, "area": 170, "epc": "C", "lat": 51.22501546417661, "lon": 2.9119421898418745, "agency": "Dewaele", "url": "https://www.dewaele.com/nl/te-koop/8400-oostende/huis/op-te-frissen-woning-vlak-bij-het-stadscentrum-te-oostende-d8400-26151-270518", "checked": "20/12/2026"},
- {"id": "dewaele-26218", "title": "Wijdhagestraat 47", "city": "Harelbeke", "zip": 8530, "price": 315000, "beds": 4, "baths": null, "area": 165, "epc": "C", "lat": 50.85194362001449, "lon": 3.315360688914476, "agency": "Dewaele", "url": "https://www.dewaele.com/nl/te-koop/8530-harelbeke/huis/halfopen-bebouwing-te-koop-in-harelbeke-nabij-de-gavers-diy-26218-257265", "checked": "20/12/2026"},
- {"id": "immoscoop-1S9RL", "title": "Boerderijstraat 82", "city": "Kortrijk", "zip": 8500, "price": 305000, "beds": 3, "baths": 1, "area": 122, "epc": "B", "lat": 50.820509443998944, "lon": 3.269636973302851, "agency": "Immoscoop", "url": "https://www.immoscoop.be/te-koop/8500-kortrijk/1S9RL", "checked": "20/12/2026"},
- {"id": "dewaele-26022", "title": "Oude Ieperstraat 33", "city": "Gullegem", "zip": 8560, "price": 349000, "beds": 4, "baths": null, "area": 204, "epc": "E", "lat": 50.83605524076719, "lon": 3.213754586957961, "agency": "Dewaele", "url": "https://www.dewaele.com/nl/te-koop/8560-gullegem/huis/te-renoveren-open-bebouwing-te-koop-in-gullegem-d8500-26022-237904", "checked": "20/12/2026"}
+ {"id": "dewaele-26239", "title": "Maltadries 8", "city": "Desselgem", "zip": 8792, "price": 365000, "beds": 3, "baths": null, "area": 149, "epc": "A", "lat": 50.88551952790245, "lon": 3.361663795161188, "agency": "Dewaele", "url": "https://www.dewaele.com/nl/te-koop/8792-desselgem/huis/recent-halfopen-huis-met-3-kamers-te-koop-in-desselgem-d8790-26239-200993", "front": ["N_ArPKMESfZ6j_vPU1w-Tg", 50.8853892, 3.3616798, 6.5], "checked": "20/12/2026"},
+ {"id": "immoscoop-1SCHX", "title": "Kapel ter Bede 60", "city": "Kortrijk", "zip": 8500, "price": 310000, "beds": 3, "baths": 1, "area": 125, "epc": "C", "lat": 50.822620368080386, "lon": 3.294599463237883, "agency": "Immoscoop", "url": "https://www.immoscoop.be/te-koop/8500-kortrijk/1SCHX", "front": ["2hm173xGoy9nnjNNOWN3Yw", 50.8227178, 3.2943873, 123], "checked": "20/12/2026"},
+ {"id": "dewaele-e0756", "title": "Balsemboomstraat 69", "city": "Brugge", "zip": 8000, "price": 349000, "beds": 4, "baths": null, "area": 140, "epc": "C", "lat": 51.20982515594777, "lon": 3.238834144859023, "agency": "Dewaele", "url": "https://www.dewaele.com/nl/te-koop/8000-brugge/huis/karaktervol-huis-met-4-slaapkamers-te-koop-in-brugge-d8000-e0756-270028", "front": ["39czxJEoSSnEZ4jyRRkNgg", 51.2097556, 3.238753, 62], "checked": "20/12/2026"},
+ {"id": "dewaele-26276", "title": "Edmond Van Der Scheldenstraat 19", "city": "Roeselare", "zip": 8800, "price": 399000, "beds": 4, "baths": null, "area": 206, "epc": "C", "lat": 50.92850618391183, "lon": 3.170729510417679, "agency": "Dewaele", "url": "https://www.dewaele.com/nl/te-koop/8800-roeselare/huis/alleenstaande-woning-te-rumbeke-d8800-26276-272003", "front": ["f6svL7UED0XmuUSUIKQEmA", 50.9283986, 3.1707247, 1.6], "checked": "20/12/2026"},
+ {"id": "immoscoop-1S961", "title": "Koningin Elisabethlaan 7", "city": "Kortrijk", "zip": 8500, "price": 299000, "beds": 3, "baths": 1, "area": 155, "epc": "B", "lat": 50.83623491207943, "lon": 3.261693095412554, "agency": "Immoscoop", "url": "https://www.immoscoop.be/te-koop/8500-kortrijk/1S961", "front": ["s7QZN0MdmE_X3zAb03hFsw", 50.8363935, 3.2617553, 186], "checked": "20/12/2026"},
+ {"id": "dewaele-26151", "title": "Jules Peurquaetstraat 45", "city": "Oostende", "zip": 8400, "price": 249000, "beds": 4, "baths": null, "area": 170, "epc": "C", "lat": 51.22501546417661, "lon": 2.9119421898418745, "agency": "Dewaele", "url": "https://www.dewaele.com/nl/te-koop/8400-oostende/huis/op-te-frissen-woning-vlak-bij-het-stadscentrum-te-oostende-d8400-26151-270518", "front": ["mE6ftZLNVfVoI7Ku7KLYZA", 51.2250778, 2.9121035, 241], "checked": "20/12/2026"},
+ {"id": "dewaele-26218", "title": "Wijdhagestraat 47", "city": "Harelbeke", "zip": 8530, "price": 315000, "beds": 4, "baths": null, "area": 165, "epc": "C", "lat": 50.85194362001449, "lon": 3.315360688914476, "agency": "Dewaele", "url": "https://www.dewaele.com/nl/te-koop/8530-harelbeke/huis/halfopen-bebouwing-te-koop-in-harelbeke-nabij-de-gavers-diy-26218-257265", "front": ["aZQjc3KkKBk3psnlt6623A", 50.8519293, 3.315168, 87], "checked": "20/12/2026"},
+ {"id": "immoscoop-1S9RL", "title": "Boerderijstraat 82", "city": "Kortrijk", "zip": 8500, "price": 305000, "beds": 3, "baths": 1, "area": 122, "epc": "B", "lat": 50.820509443998944, "lon": 3.269636973302851, "agency": "Immoscoop", "url": "https://www.immoscoop.be/te-koop/8500-kortrijk/1S9RL", "front": ["9qtGVTYMgOaWmcyaz59xOg", 50.820428, 3.2696576, 354], "checked": "20/12/2026"},
+ {"id": "dewaele-26022", "title": "Oude Ieperstraat 33", "city": "Gullegem", "zip": 8560, "price": 349000, "beds": 4, "baths": null, "area": 204, "epc": "E", "lat": 50.83605524076719, "lon": 3.213754586957961, "agency": "Dewaele", "url": "https://www.dewaele.com/nl/te-koop/8560-gullegem/huis/te-renoveren-open-bebouwing-te-koop-in-gullegem-d8500-26022-237904", "front": ["b1wxoUQytGJIWPtZdjnH-A", 50.8358486, 3.2137881, 358], "checked": "20/12/2026"}
 ];
 
 /* Beelden: voorkant (Google), van boven en kaart (Digitaal Vlaanderen, open data) */
@@ -177,11 +174,13 @@ function wms(service,layer,h,metres){
 function views(h){
  const above={label:"Van boven",src:wms("OMWRGBMRVL","Ortho",h,66),mark:"ring",credit:"© Digitaal Vlaanderen"},map={label:"Kaart",src:wms("GRB-basiskaart","GRB_BSK",h,190),mark:"pin",credit:"© Digitaal Vlaanderen"};
  const link=`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${h.lat},${h.lon}`;
- if(!googleMapsKey)return [above,map,{label:"Voorkant",link}];
- return [{label:"Voorkant",link,src:`https://maps.googleapis.com/maps/api/streetview?size=640x427&scale=2&source=outdoor&return_error_code=true&location=${h.lat},${h.lon}&key=${encodeURIComponent(googleMapsKey)}`},above,map];
+ if(!h.front)return [above,map,{label:"Voorkant",link}];
+ const [id,lat,lon,dir]=h.front;
+ return [{label:"Voorkant",link,frame:`https://www.google.com/maps/embed?pb=!4v1797780391381!6m8!1m7!1s${id}!2m2!1d${lat}!2d${lon}!3f${dir}!4f0!5f0.4000000000000002`},above,map];
 }
 function viewHTML(h,v,cls){
  const front=`<div class="${cls} view-front"><span class="avatar">🏠</span><b>Voorkant van ${escapeHTML(h.title)}</b><a class="btn primary" href="${escapeHTML(v.link||"")}" target="_blank" rel="noopener noreferrer">Bekijk in Street View ↗</a></div>`;
+ if(v.frame)return `<iframe class="${cls}" src="${escapeHTML(v.frame)}" title="${escapeHTML("Voorkant: "+h.title+", "+h.city)}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><i class="shield"></i>`;
  if(!v.src)return front;
  return `<img class="${cls}" draggable="false" src="${escapeHTML(v.src)}" alt="${escapeHTML(v.label+": "+h.title+", "+h.city)}" data-view="${v.label}" data-link="${escapeHTML(v.link||"")}">${v.mark?`<i class="mark ${v.mark}"></i>`:""}${v.credit?`<span class="credit">${v.credit}</span>`:""}`;
 }
@@ -376,7 +375,7 @@ function renderDiscover(){
 function renderHouseCard(){
  const h=activeHouse;if(!h)return;const l=listingLink(h);
  const vs=views(h),v=vs[photoIndex];
- $("swipeCard").innerHTML=`<div class="photo-wrap" id="heroPhoto">${viewHTML(h,v,"hero-photo")}<button class="photo-arrow prev" id="prevPhoto" aria-label="Vorig beeld">‹</button><button class="photo-arrow next" id="nextPhoto" aria-label="Volgend beeld">›</button><span class="photo-count">${v.label} · ${photoIndex+1} / ${vs.length}</span><div class="dots">${vs.map((_,i)=>`<i class="${i===photoIndex?"on":""}"></i>`).join("")}</div></div><div class="house-info"><div class="topline" style="margin:0 0 5px"><span class="price">${euro(h.price)}</span><span class="pill">TE KOOP</span></div><h2 style="font-size:19px;margin:0 0 5px">${escapeHTML(h.title)}</h2><div class="location">📍 ${h.zip} ${escapeHTML(h.city)}, West-Vlaanderen</div><div class="facts">${facts(h)}</div><div class="card-links"><button class="btn light" id="cardDetails">Bekijk details</button><a class="btn soft" href="${escapeHTML(l.href)}" target="_blank" rel="noopener noreferrer" title="${escapeHTML(l.label)}">Naar website ↗</a></div></div>`;
+ $("swipeCard").innerHTML=`<div class="photo-wrap" id="heroPhoto">${viewHTML(h,v,"hero-photo")}<button class="photo-arrow prev" id="prevPhoto" aria-label="Vorig beeld">‹</button><button class="photo-arrow next" id="nextPhoto" aria-label="Volgend beeld">›</button><span class="photo-count">${v.label} · ${photoIndex+1} / ${vs.length}</span><div class="dots${v.frame?" hidden":""}">${vs.map((_,i)=>`<i class="${i===photoIndex?"on":""}"></i>`).join("")}</div></div><div class="house-info"><div class="topline" style="margin:0 0 5px"><span class="price">${euro(h.price)}</span><span class="pill">TE KOOP</span></div><h2 style="font-size:19px;margin:0 0 5px">${escapeHTML(h.title)}</h2><div class="location">📍 ${h.zip} ${escapeHTML(h.city)}, West-Vlaanderen</div><div class="facts">${facts(h)}</div><div class="card-links"><button class="btn light" id="cardDetails">Bekijk details</button><a class="btn soft" href="${escapeHTML(l.href)}" target="_blank" rel="noopener noreferrer" title="${escapeHTML(l.label)}">Naar website ↗</a></div></div>`;
  $("prevPhoto").onclick=()=>changePhoto(-1);$("nextPhoto").onclick=()=>changePhoto(1);$("heroPhoto").onclick=e=>{if(!e.target.closest("button,a"))changePhoto(1)};$("cardDetails").onclick=()=>openDetails(h);
 }
 function changePhoto(delta){const n=views(activeHouse).length;photoIndex=(photoIndex+delta+n)%n;renderHouseCard()}
