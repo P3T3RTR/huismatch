@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>HuisMatch — Vind jullie thuis</title>
+<style>
+:root{--ink:#172033;--muted:#758096;--bg:#f4f6fa;--card:#fff;--line:#e7eaf0;--pink:#ff526b;--green:#16a878;--nav:#111827;--gold:#f3b84b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
+header{height:64px;background:var(--nav);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,calc((100vw - 1100px)/2));}
+.brand{font-size:21px;font-weight:850;letter-spacing:-.7px}.brand span{color:#ff7184}.header-right{display:flex;align-items:center;gap:12px;font-size:13px;color:#d9deea}
+main{max-width:1100px;margin:0 auto;padding:24px 18px 90px}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1px;margin-bottom:8px}h2{font-size:23px;letter-spacing:-.5px}p.sub{color:var(--muted);margin-bottom:24px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 10px 30px #1720330a}
+.center{max-width:480px;margin:8vh auto}.profiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.profile{padding:18px 8px;border:1px solid var(--line);border-radius:16px;background:white;text-align:center;color:var(--ink);font-weight:750}
+.profile:hover{border-color:var(--pink);transform:translateY(-2px)}.avatar{width:52px;height:52px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;background:#fff0f2;font-size:24px}
+label{display:block;font-size:13px;font-weight:700;margin:14px 0 7px}input{width:100%;padding:13px 14px;border:1px solid #dfe3eb;border-radius:11px;outline:none}input:focus{border-color:#ff7184;box-shadow:0 0 0 3px #ff71841a}
+.btn{padding:12px 17px;border-radius:12px;font-weight:750;background:var(--nav);color:white}.btn.primary{background:var(--pink)}.btn.soft{background:#fff0f2;color:#d93655}.btn.light{background:#f0f2f6;color:var(--ink)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.full{width:100%;margin-top:16px}.small{font-size:12px;color:var(--muted);line-height:1.5}.error{color:#c62845;font-size:13px;margin-top:10px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}.nav button{background:white;border:1px solid var(--line);color:#586276;padding:10px 14px;border-radius:999px;font-weight:700;font-size:13px}.nav button.active{background:var(--nav);color:white;border-color:var(--nav)}
+.swipe-layout{display:grid;grid-template-columns:minmax(0,600px) minmax(230px,1fr);gap:24px;align-items:start}
+.house-card{background:white;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 16px 42px #17203312;touch-action:pan-y}
+.photo-wrap{position:relative;background:#e6e9ef}.hero-photo{display:block;width:100%;height:370px;object-fit:cover}.photo-count{position:absolute;top:14px;right:14px;background:#111827b8;color:white;border-radius:30px;padding:7px 11px;font-size:12px}
+.photo-arrow{position:absolute;top:48%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;background:#ffffffdf;color:#172033;font-size:22px}.photo-arrow.prev{left:12px}.photo-arrow.next{right:12px}
+.dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:#ffffff80}.dots i.on{background:white}
+.house-info{padding:20px}.price{font-size:28px;font-weight:850;letter-spacing:-.8px}.pill{display:inline-block;background:#eff8f4;color:#13815e;border-radius:30px;padding:6px 9px;font-size:11px;font-weight:800}
+.location{color:var(--muted);font-size:14px;margin:5px 0 15px}.facts{display:flex;gap:18px;flex-wrap:wrap;color:#5d687b;font-size:13px}.actions{display:flex;justify-content:center;gap:22px;padding:16px 0 22px}.round{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:25px;background:white;box-shadow:0 5px 18px #17203318;border:1px solid var(--line)}.round.no{color:var(--pink)}.round.yes{color:var(--green)}.round.info{width:46px;height:46px;font-size:19px;color:#536078;align-self:center}
+.side{padding:20px}.side h3{margin-bottom:8px}.side p{font-size:13px;color:var(--muted);line-height:1.55}.stat{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.stat b{font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.mini-card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden}.mini-card img{width:100%;height:155px;object-fit:cover;display:block}.mini-body{padding:14px}.mini-price{font-size:20px;font-weight:850}.mini-body p{font-size:13px;color:var(--muted);margin:5px 0 12px}.mini-body .btn{font-size:12px;padding:9px 11px}
+.empty{padding:48px 20px;text-align:center;color:var(--muted);background:white;border:1px dashed #d9deea;border-radius:18px}.empty .emoji{font-size:38px;margin-bottom:10px}
+.modal-backdrop{position:fixed;inset:0;background:#1118279c;display:grid;place-items:center;padding:18px;z-index:10}.modal{background:white;border-radius:20px;max-width:680px;width:100%;max-height:90vh;overflow:auto;padding:22px}.modal img{width:100%;height:270px;object-fit:cover;border-radius:13px;margin:8px 0}.modal h2{margin-bottom:5px}.modal .desc{line-height:1.65;color:#536078;font-size:14px}.modal-head{display:flex;justify-content:space-between;align-items:center}.close{background:#f0f2f6;border-radius:50%;width:36px;height:36px;font-size:20px}
+.notice{background:#fff8e9;border:1px solid #f5dfb2;color:#76551c;border-radius:13px;padding:12px 14px;font-size:12px;line-height:1.5;margin-top:18px}
+footer{text-align:center;color:#9aa3b3;font-size:11px;padding:18px}
+@media(max-width:760px){main{padding:18px 12px 90px}.swipe-layout{grid-template-columns:1fr}.side{display:none}.hero-photo{height:330px}.panel{padding:20px}.profiles{gap:7px}.profile{font-size:13px}.avatar{width:45px;height:45px}.header-right{font-size:11px}}
+/* toegevoegd: gekoppelde profielen, synchronisatie, matches */
+.profiles{grid-template-columns:1fr}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:relative}.pair-link{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pink);color:white;font-size:14px;border:3px solid white;pointer-events:none}
+.profile.solo{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px}.profile.solo .avatar{margin:0;width:38px;height:38px;font-size:18px}.profile.selected{border-color:var(--pink);box-shadow:0 0 0 3px #ff71841a}.profile:disabled{opacity:.5;cursor:wait}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}.sync{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:30px;background:#e9ecf2;color:#586276;white-space:nowrap}.sync.ok{background:#eff8f4;color:#13815e}.sync.off{background:#fff8e9;color:#76551c}
+.badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:30px;background:var(--pink);color:white;font-size:11px;margin-left:3px}
+a.btn{text-decoration:none;text-align:center}.card-links{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:16px}.link-btn{display:block}
+.mini-photo{position:relative}.mini-match{position:absolute;top:10px;right:10px;width:42px;height:42px;border-radius:50%;background:white;display:grid;place-items:center;box-shadow:0 4px 12px #17203330}.mini-match .match-icon{width:28px;height:28px}
+.match-backdrop{position:fixed;inset:0;z-index:20;background:#111827d9;display:grid;place-items:center;padding:18px;overflow:auto;animation:fade .2s}.match-box{background:white;border-radius:24px;padding:26px 24px 24px;width:100%;max-width:380px;text-align:center;animation:pop .35s cubic-bezier(.2,1.4,.5,1)}.match-box h2{font-size:27px;margin:8px 0 6px}.match-box p{color:var(--muted);font-size:14px;margin-bottom:16px}.match-box .match-icon{width:130px;height:130px}
+.match-icon .heart{transform-origin:60px 30px;animation:beat 1s ease-in-out infinite}.mini-match .heart{animation:none}
+.match-house{display:flex;gap:12px;align-items:center;text-align:left;background:var(--bg);border-radius:14px;padding:9px}.match-house img{width:78px;height:62px;object-fit:cover;border-radius:9px;background:#e6e9ef;flex:none}.match-house span{display:block;font-size:12px;color:#586276;margin-top:2px}
+#toastHost{position:fixed;z-index:30;top:14px;left:12px;right:12px;display:grid;justify-items:center;pointer-events:none}.toast{pointer-events:auto;display:flex;align-items:center;gap:12px;text-align:left;width:100%;max-width:440px;background:white;color:var(--ink);border-radius:17px;padding:11px 15px 11px 11px;box-shadow:0 14px 44px #17203345;border:1px solid var(--line);animation:drop .35s ease-out}.toast .match-icon{width:48px;height:48px;flex:none}.toast>span{flex:1}.toast b,.toast span span{display:block}.toast span span{font-size:12px;color:#586276;margin-top:2px;line-height:1.4}.toast i{font-style:normal;font-weight:750;font-size:13px;color:#d93655}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{transform:scale(.8);opacity:0}}@keyframes drop{from{transform:translateY(-30px);opacity:0}}@keyframes beat{0%,100%{transform:scale(1)}40%{transform:scale(1.14)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:420px){.card-links{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">HUIS<span>MATCH</span></div><div class="header-right"><span id="headerUser">Ontdek jullie nieuwe thuis</span><button id="logoutBtn" class="btn light hidden" style="padding:8px 11px">Afmelden</button></div></header>
+<main>
+<section id="loginScreen" class="panel center">
+  <h1>Vind jullie nieuwe thuis. 🏡</h1>
+  <p class="sub">Een beetje swipen. Veel beter wonen.</p>
+  <strong>Wie is er op zoek?</strong>
+  <div class="profiles">
+    <div class="pair"><button class="profile" data-profile="maximax"><div class="avatar">👨</div>Maximax</button><span class="pair-link" title="Gekoppeld">♥</span><button class="profile" data-profile="juustisjuust"><div class="avatar">🧑</div>Juustisjuust</button></div>
+    <div class="pair"><button class="profile" data-profile="pe"><div class="avatar">🦊</div>PE</button><span class="pair-link" title="Gekoppeld">♥</span><button class="profile" data-profile="ce"><div class="avatar">🐻</div>Ce</button></div>
+    <button class="profile solo" data-profile="others"><div class="avatar">✨</div>Others</button>
+  </div>
+  <div id="authArea" class="hidden">
+    <h3 id="authTitle">Welkom</h3>
+    <p id="authHint" class="small"></p>
+    <label for="passwordInput">Wachtwoord</label>
+    <input id="passwordInput" type="password" autocomplete="current-password" placeholder="Geef je wachtwoord in">
+    <div id="budgetArea" class="hidden">
+      <label for="budgetInput">Maximaal aankoopbudget (€)</label>
+      <input id="budgetInput" type="number" min="1" step="5000" placeholder="Bijvoorbeeld 450000">
+      <label for="minBudgetInput">Minimum budget (€) — optioneel</label>
+      <input id="minBudgetInput" type="number" min="0" step="5000" placeholder="Geen minimum">
+    </div>
+    <button id="loginBtn" class="btn primary full">Verder</button>
+    <div id="authError" class="error" role="alert"></div>
+    <button id="backProfiles" class="btn light full">Andere gebruiker kiezen</button>
+  </div>
+  <div class="notice" id="modeNotice"></div>
+</section>
+
+<section id="appScreen" class="hidden">
+  <div class="topline"><div><h1 id="greeting">Dag!</h1><p class="sub" style="margin:0">Ontdek woningen in West-Vlaanderen. <span id="syncChip" class="sync"></span></p></div><div class="top-actions"><button id="notifyBtn" class="btn light hidden">🔔 Meldingen aanzetten</button><button id="editBudget" class="btn light">⚙ Budget aanpassen</button></div></div>
+  <div id="syncError" class="notice hidden" role="alert" style="margin:0 0 14px"></div>
+  <nav class="nav" id="nav">
+    <button data-view="discover" class="active">🔥 Ontdekken</button>
+    <button data-view="mine">❤️ Mijn favorieten</button>
+    <button data-view="other" id="otherTab">👀 Favorieten andere</button>
+    <button data-view="matches" id="matchesTab">🤝 Matches <span id="matchBadge" class="badge hidden"></span></button>
+  </nav>
+  <section id="discoverView">
+    <div class="swipe-layout">
+      <div>
+        <div id="swipeCard" class="house-card"></div>
+        <div class="actions">
+          <button class="round no" id="rejectBtn" aria-label="Overslaan">✕</button>
+          <button class="round info" id="detailsBtn" aria-label="Details">ⓘ</button>
+          <button class="round yes" id="likeBtn" aria-label="Bewaren">♥</button>
+        </div>
+        <p class="small" style="text-align:center">← Overslaan &nbsp; · &nbsp; Tik op de foto voor meer foto's &nbsp; · &nbsp; Bewaren →</p>
+      </div>
+      <aside class="panel side">
+        <h3>Jullie zoektocht</h3>
+        <p>Alleen koopwoningen in West-Vlaanderen. Pas je budget aan wanneer je wil.</p>
+        <div class="stat"><span>Jouw maximum</span><b id="budgetStat">—</b></div>
+        <div class="stat"><span>Bekeken</span><b id="seenStat">0</b></div>
+        <div class="stat"><span>Favorieten</span><b id="likedStat">0</b></div>
+        <div class="stat" id="matchStatRow"><span>Matches</span><b id="matchStat">0</b></div>
+        <div class="notice">De woningen op dit moment zijn fictieve demo's. Echte advertenties worden pas toegevoegd zodra de gegevensbronnen correct en toegestaan aangesloten zijn.</div>
+      </aside>
+    </div>
+  </section>
+  <section id="listView" class="hidden"><div class="topline"><div><h2 id="listTitle">Mijn favorieten</h2><p class="sub" id="listSub" style="margin:0">Woningen die je hebt bewaard.</p></div></div><div id="houseGrid" class="grid"></div></section>
+</section>
+</main>
+<div id="modalHost"></div>
+<div id="matchHost"></div>
+<div id="toastHost" aria-live="polite"></div>
+<footer>HuisMatch · Prototype · Geen echte vastgoedadvertenties</footer>
+<script>
+/* ============================================================
+   KOPPELING TUSSEN TOESTELLEN
+   Plak hier het firebaseConfig-blok uit je eigen Firebase-project.
+   Zolang apiKey leeg is, werkt de app enkel op dit ene toestel.
+   Deze waarden mogen publiek zijn: de databaseregels
+   (firebase-regels.json) bepalen wie wat mag lezen en schrijven.
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "",
+  databaseURL: ""
+};
+
+/* De vijf profielen. "partner" bepaalt wie met wie gekoppeld is.
+   Pas je dit aan, pas dan ook firebase-regels.json aan. */
+const PROFILES = {
+  maximax:      {name:"Maximax",      icon:"👨", partner:"juustisjuust"},
+  juustisjuust: {name:"Juustisjuust", icon:"🧑", partner:"maximax"},
+  pe:           {name:"PE",           icon:"🦊", partner:"ce"},
+  ce:           {name:"Ce",           icon:"🐻", partner:"pe"},
+  others:       {name:"Others",       icon:"✨", partner:null}
+};
+
+/* Echte woningen: vul "url" in met de link naar de advertentie (https://...)
+   en eventueel "agency" met de naam van het immokantoor.
+   Gebruik in "id" geen . # $ / [ of ] */
+const HOUSES = [
+ {id:"demo-1",price:425000,city:"Waregem",zip:8790,url:"",title:"Moderne gezinswoning met tuin",type:"Open bebouwing",beds:4,baths:2,area:210,photos:["https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85","https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85","https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85"],desc:"Ruime, hedendaagse gezinswoning met lichtrijke leefruimtes, een open keuken en een aangename tuin. De woning biedt vier slaapkamers en twee badkamers. Dit is een fictieve voorbeeldbeschrijving."},
+ {id:"demo-2",price:349000,city:"Kortrijk",zip:8500,url:"",title:"Charmante woning nabij het centrum",type:"Gesloten bebouwing",beds:3,baths:1,area:156,photos:["https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1200&q=85","https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=85","https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85"],desc:"Gezellige woning met een warme uitstraling, praktische indeling en een fijne buitenruimte. Winkels en openbaar vervoer bevinden zich op korte afstand. Dit is een fictieve voorbeeldbeschrijving."},
+ {id:"demo-3",price:515000,city:"Roeselare",zip:8800,url:"",title:"Ruime villa in groene omgeving",type:"Open bebouwing",beds:4,baths:2,area:245,photos:["https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85","https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1200&q=85","https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1200&q=85"],desc:"Vrijstaande villa met veel ruimte, grote raampartijen en een groene tuin. Ideaal voor wie rustig wil wonen met voldoende plaats voor het hele gezin. Dit is een fictieve voorbeeldbeschrijving."},
+ {id:"demo-4",price:289000,city:"Ieper",zip:8900,url:"",title:"Instapklare woning met terras",type:"Halfopen bebouwing",beds:3,baths:1,area:132,photos:["https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=85","https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85"],desc:"Instapklare woning met een gezellige leefruimte, uitgeruste keuken en zonnig terras. Een interessante uitvalsbasis in de Westhoek. Dit is een fictieve voorbeeldbeschrijving."},
+ {id:"demo-5",price:465000,city:"Brugge",zip:8000,url:"",title:"Karaktervolle woning met veel licht",type:"Gesloten bebouwing",beds:4,baths:2,area:188,photos:["https://images.unsplash.com/photo-1600047509782-20d39509f26d?auto=format&fit=crop&w=1200&q=85","https://images.unsplash.com/photo-1600210492493-0946911123ea?auto=format&fit=crop&w=1200&q=85"],desc:"Karaktervolle woning waar authentieke elementen en hedendaags comfort samenkomen. Lichtrijke ruimtes en een aangename stadstuin. Dit is een fictieve voorbeeldbeschrijving."},
+ {id:"demo-6",price:375000,city:"Tielt",zip:8700,url:"",title:"Gezellige woning met grote tuin",type:"Halfopen bebouwing",beds:3,baths:1,area:170,photos:["https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=85","https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=85"],desc:"Praktische gezinswoning met een ruime tuin en een aangename indeling. Een mooie basis om helemaal naar eigen smaak in te richten. Dit is een fictieve voorbeeldbeschrijving."}
+];
+
+const $=id=>document.getElementById(id);
+function euro(n){return new Intl.NumberFormat("nl-BE",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n)}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+/* ---------- Opslag ----------
+   Twee varianten met dezelfde functies:
+   - cloudStore: Firebase, gedeeld tussen alle toestellen, live
+   - localStore: enkel deze browser (testmodus)                  */
+function localStore(){
+ const KEY="huismatch-demo-v2";
+ const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
+ const write=(p,fn)=>{const all=read();all[p]=all[p]||{likes:{},dislikes:{},seen:{}};fn(all[p]);localStorage.setItem(KEY,JSON.stringify(all));emit()};
+ let who=null,cb=null;
+ const emit=()=>{if(!who)return;const all=read(),pt=PROFILES[who].partner;cb({me:all[who]||{},partnerLikes:(pt&&all[pt]&&all[pt].likes)||{}})};
+ window.addEventListener("storage",e=>{if(e.key===KEY)emit()});
+ return {
+  cloud:false,
+  async init(){},
+  isClaimed:p=>!!read()[p],
+  async create(p,pw,max,min){write(p,d=>Object.assign(d,{passwordDemo:pw,maxBudget:max,minBudget:min}))},
+  async login(p,pw){if(read()[p].passwordDemo!==pw)throw new Error("Dat wachtwoord klopt niet.")},
+  async logout(){who=null},
+  watch(p,f){who=p;cb=f;emit()},
+  setBudget(max,min){write(who,d=>{d.maxBudget=max;d.minBudget=min})},
+  swipe(id,like,seen){write(who,d=>{delete d.likes[id];delete d.dislikes[id];(like?d.likes:d.dislikes)[id]=Date.now();if(seen)d.seen[id]=true})},
+  setSeen(ids,on){write(who,d=>ids.forEach(id=>{if(on)d.seen[id]=true;else delete d.seen[id]}))},
+  reset(){write(who,d=>{d.likes={};d.dislikes={};d.seen={}})}
+ };
+}
+function cloudStore(){
+ const V="13.5.1",DOMAIN="@huismatch.example.com";
+ let auth,dbase,claimed={},who=null,stops=[];
+ const load=f=>new Promise((ok,bad)=>{const s=document.createElement("script");s.src=`https://www.gstatic.com/firebasejs/${V}/${f}.js`;s.onload=ok;s.onerror=()=>bad(new Error("De synchronisatiedienst kon niet geladen worden. Controleer je internetverbinding en herlaad de pagina."));document.head.appendChild(s)});
+ const on=(ref,f)=>{const h=ref.on("value",s=>f(s.val()),()=>syncProblem("Geen toegang tot de gedeelde gegevens. Controleer of firebase-regels.json gepubliceerd is in Firebase."));stops.push(()=>ref.off("value",h))};
+ const mine=()=>dbase.ref("profiles/"+who);
+ const put=u=>mine().update(u).catch(()=>syncProblem("Je laatste wijziging kon niet bewaard worden."));
+ const explain=e=>new Error({
+  "auth/invalid-credential":"Dat wachtwoord klopt niet.","auth/invalid-login-credentials":"Dat wachtwoord klopt niet.","auth/wrong-password":"Dat wachtwoord klopt niet.","auth/user-not-found":"Dit profiel bestaat niet meer.",
+  "auth/too-many-requests":"Te veel pogingen. Wacht even en probeer opnieuw.","auth/network-request-failed":"Geen internetverbinding.",
+  "auth/weak-password":"Kies een sterker wachtwoord.","auth/operation-not-allowed":"Zet in Firebase bij Authentication de methode E-mail/wachtwoord aan."
+ }[e.code]||"Inloggen lukt niet ("+(e.code||e.message)+").");
+ return {
+  cloud:true,
+  async init(){
+   if(!firebaseConfig.databaseURL)throw new Error("In firebaseConfig ontbreekt databaseURL. Maak eerst de Realtime Database aan in Firebase.");
+   await load("firebase-app-compat");await Promise.all([load("firebase-auth-compat"),load("firebase-database-compat")]);
+   firebase.initializeApp(firebaseConfig);auth=firebase.auth();dbase=firebase.database();
+   dbase.ref("claimed").on("value",s=>{claimed=s.val()||{};if(selectedProfile&&!busy)setAuthMode()},()=>showModeError("De databaseregels staan nog niet goed. Publiceer firebase-regels.json in Firebase."));
+   dbase.ref(".info/connected").on("value",s=>setSync(s.val()));
+   // Blijf ingelogd op dit toestel
+   const user=await new Promise(ok=>{const stop=auth.onAuthStateChanged(u=>{stop();ok(u)})});
+   const p=user&&user.email&&user.email.replace(DOMAIN,"");
+   return PROFILES[p]?p:null;
+  },
+  isClaimed:p=>!!claimed[p],
+  async create(p,pw,max,min){
+   try{await auth.createUserWithEmailAndPassword(p+DOMAIN,pw)}
+   catch(e){if(e.code!=="auth/email-already-in-use")throw explain(e);try{await auth.signInWithEmailAndPassword(p+DOMAIN,pw)}catch(e2){throw explain(e2)}}
+   try{await dbase.ref().update({["profiles/"+p+"/maxBudget"]:max,["profiles/"+p+"/minBudget"]:min,["claimed/"+p]:true})}
+   catch(e){await auth.signOut();throw new Error("Bewaren lukt niet. Controleer of firebase-regels.json gepubliceerd is in Firebase.")}
+  },
+  async login(p,pw){try{await auth.signInWithEmailAndPassword(p+DOMAIN,pw)}catch(e){throw explain(e)}},
+  async logout(){stops.forEach(f=>f());stops=[];who=null;await auth.signOut()},
+  watch(p,f){
+   who=p;const pt=PROFILES[p].partner;let me=null,likes=pt?null:{};
+   const go=()=>{if(me&&likes)f({me,partnerLikes:likes})};
+   on(dbase.ref("profiles/"+p),v=>{me=v||{};go()});
+   if(pt)on(dbase.ref("profiles/"+pt+"/likes"),v=>{likes=v||{};go()});
+  },
+  setBudget(max,min){put({maxBudget:max,minBudget:min})},
+  swipe(id,like,seen){const now=firebase.database.ServerValue.TIMESTAMP,u={["likes/"+id]:like?now:null,["dislikes/"+id]:like?null:now};if(seen)u["seen/"+id]=true;put(u)},
+  setSeen(ids,on){const u={};ids.forEach(id=>u["seen/"+id]=on?true:null);put(u)},
+  reset(){put({likes:null,dislikes:null,seen:null})}
+ };
+}
+
+/* ---------- Toestand ---------- */
+const store=firebaseConfig.apiKey?cloudStore():localStore();
+let selectedProfile=null,currentUser=null,busy=false,view="discover",photoIndex=0,activeHouse=null,state=null,announced=new Set();
+const partner=()=>currentUser&&PROFILES[currentUser].partner;
+const partnerName=()=>PROFILES[partner()].name;
+const likes=()=>Object.keys(state.me.likes||{});
+const matches=()=>partner()?likes().filter(id=>state.partnerLikes[id]&&findHouse(id)):[];
+const unseen=()=>matches().filter(id=>!(state.me.seen||{})[id]);
+const findHouse=id=>HOUSES.find(h=>h.id===id);
+
+/* ---------- Inloggen ---------- */
+function showModeError(t){$("modeNotice").innerHTML="<b>Opgelet:</b> "+escapeHTML(t)}
+function syncProblem(t){$("syncError").textContent="⚠ "+t;$("syncError").classList.remove("hidden")}
+function setSync(ok){$("syncChip").className="sync "+(store.cloud?(ok?"ok":"off"):"");$("syncChip").textContent=store.cloud?(ok?"Live gesynchroniseerd":"Geen verbinding"):"Alleen op dit toestel"}
+document.querySelectorAll("[data-profile]").forEach(b=>b.onclick=()=>chooseProfile(b.dataset.profile));
+function chooseProfile(p){
+ if(busy)return;
+ selectedProfile=p;$("authArea").classList.remove("hidden");$("authTitle").textContent=PROFILES[p].name;
+ document.querySelectorAll("[data-profile]").forEach(b=>b.classList.toggle("selected",b.dataset.profile===p));
+ $("passwordInput").value="";$("authError").textContent="";setAuthMode();$("passwordInput").focus();
+}
+function setAuthMode(){
+ const exists=store.isClaimed(selectedProfile);
+ $("authHint").textContent=exists?"Geef je wachtwoord in om verder te gaan.":"Maak een wachtwoord aan voor dit profiel.";
+ $("passwordInput").placeholder=exists?"Wachtwoord":"Kies een wachtwoord (minstens 6 tekens)";
+ $("passwordInput").autocomplete=exists?"current-password":"new-password";$("budgetArea").classList.toggle("hidden",exists);
+ $("loginBtn").textContent=exists?"Inloggen":"Profiel aanmaken";
+}
+function closeAuth(){$("authArea").classList.add("hidden");selectedProfile=null;document.querySelectorAll("[data-profile]").forEach(b=>b.classList.remove("selected"))}
+$("backProfiles").onclick=closeAuth;
+$("loginBtn").onclick=login;
+$("passwordInput").addEventListener("keydown",e=>{if(e.key==="Enter")login()});
+async function login(){
+ if(busy)return;
+ const p=selectedProfile,pw=$("passwordInput").value,fail=t=>{$("authError").textContent=t};
+ if(!pw)return fail("Vul je wachtwoord in.");
+ const isNew=!store.isClaimed(p),max=Number($("budgetInput").value),min=Number($("minBudgetInput").value)||0;
+ if(isNew){
+  if(pw.length<6)return fail("Kies minstens 6 tekens.");
+  if(!max||max<1)return fail("Vul een geldig maximumbudget in.");
+ }
+ busy=true;fail("");$("loginBtn").disabled=true;
+ try{if(isNew)await store.create(p,pw,max,min);else await store.login(p,pw);enterApp(p)}
+ catch(e){fail(e.message)}
+ finally{busy=false;$("loginBtn").disabled=false}
+}
+function enterApp(p){
+ currentUser=p;state=null;announced=new Set();activeHouse=null;closeAuth();
+ const name=PROFILES[p].name,shared=!!partner();
+ $("passwordInput").value=$("budgetInput").value=$("minBudgetInput").value="";
+ $("loginScreen").classList.add("hidden");$("appScreen").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("syncError").classList.add("hidden");
+ $("headerUser").textContent=name;$("greeting").textContent="Welkom, "+name+"!";
+ $("otherTab").classList.toggle("hidden",!shared);$("matchesTab").classList.toggle("hidden",!shared);$("matchStatRow").classList.toggle("hidden",!shared);
+ if(shared)$("otherTab").textContent="👀 Favorieten van "+partnerName();
+ updateNotifyBtn();
+ $("swipeCard").innerHTML='<div class="empty"><div class="emoji">🏡</div><p>Woningen laden…</p></div>';$("rejectBtn").disabled=$("likeBtn").disabled=$("detailsBtn").disabled=true;
+ showView("discover");
+ store.watch(p,onState);
+}
+$("logoutBtn").onclick=async()=>{
+ await store.logout();currentUser=null;state=null;activeHouse=null;document.title=TITLE;
+ $("modalHost").innerHTML=$("matchHost").innerHTML=$("toastHost").innerHTML="";
+ $("appScreen").classList.add("hidden");$("loginScreen").classList.remove("hidden");$("logoutBtn").classList.add("hidden");$("headerUser").textContent="Ontdek jullie nieuwe thuis";
+};
+$("editBudget").onclick=()=>{
+ if(!state)return;
+ const u=state.me,max=prompt("Maximaal aankoopbudget in euro:",u.maxBudget||"");if(max===null||!(Number(max)>0))return;
+ const min=prompt("Minimum budget in euro (0 = geen minimum):",u.minBudget||0);
+ store.setBudget(Number(max),Math.max(0,Number(min===null?u.minBudget:min)||0));
+};
+
+/* ---------- Live updates: komt binnen bij elke wijziging, ook van het andere toestel ---------- */
+const TITLE=document.title;
+function onState(s){
+ if(!currentUser)return;
+ const old=state;state=s;
+ if(partner()){
+  const m=matches(),stale=Object.keys(s.me.seen||{}).filter(id=>!m.includes(id));
+  if(stale.length)return store.setSeen(stale,false); // roept onState opnieuw op
+  [...announced].forEach(id=>{if(!m.includes(id))announced.delete(id)});
+  const fresh=unseen().filter(id=>!announced.has(id));
+  if(fresh.length){
+   fresh.forEach(id=>announced.add(id));const user=currentUser,live=!!old;
+   // Even wachten: misschien toonde een ander toestel van dezelfde persoon de match al
+   setTimeout(()=>{if(currentUser!==user||!state)return;const ids=fresh.filter(id=>matches().includes(id)&&(view==="matches"||unseen().includes(id)));if(ids.length)notifyMatch(ids,live)},600);
+  }
+ }
+ updateCounts();
+ if(view!=="discover")return renderList();
+ const swiped=activeHouse&&seenIds().includes(activeHouse.id);
+ const budgetChanged=!old||old.me.maxBudget!==s.me.maxBudget||old.me.minBudget!==s.me.minBudget;
+ if(!activeHouse||swiped||budgetChanged)renderDiscover();
+}
+function updateCounts(){
+ const u=state.me,n=partner()?unseen().length:0;
+ $("budgetStat").textContent=u.maxBudget?euro(u.maxBudget):"Niet ingesteld";$("seenStat").textContent=seenIds().length;$("likedStat").textContent=likes().length;$("matchStat").textContent=matches().length;
+ $("matchBadge").textContent=n;$("matchBadge").classList.toggle("hidden",!n);document.title=n?`(${n}) ${TITLE}`:TITLE;
+}
+document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function showView(v){view=v;document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("discoverView").classList.toggle("hidden",v!=="discover");$("listView").classList.toggle("hidden",v==="discover");if(!state)return;if(v==="discover")renderDiscover();else renderList()}
+
+/* ---------- Swipen ---------- */
+const seenIds=()=>[...likes(),...Object.keys(state.me.dislikes||{})];
+function visibleHouses(){const u=state.me;return HOUSES.filter(h=>(!u.maxBudget||h.price<=u.maxBudget)&&(!u.minBudget||h.price>=u.minBudget))}
+function renderDiscover(){
+ const seen=seenIds(),house=visibleHouses().find(h=>!seen.includes(h.id));
+ if(!house){activeHouse=null;$("swipeCard").innerHTML='<div class="empty"><div class="emoji">🎉</div><h3>Je bent helemaal mee!</h3><p>Je hebt alle demo-woningen binnen je budget bekeken.</p><button class="btn light" onclick="resetDemoSwipes()">Demo-swipes opnieuw instellen</button></div>';$("rejectBtn").disabled=$("likeBtn").disabled=$("detailsBtn").disabled=true;return}
+ activeHouse=house;photoIndex=0;$("rejectBtn").disabled=$("likeBtn").disabled=$("detailsBtn").disabled=false;renderHouseCard();
+}
+function renderHouseCard(){
+ const h=activeHouse;if(!h)return;const l=listingLink(h);
+ $("swipeCard").innerHTML=`<div class="photo-wrap"><img class="hero-photo" id="heroPhoto" draggable="false" src="${escapeHTML(h.photos[photoIndex])}" alt="${escapeHTML(h.title)}"><button class="photo-arrow prev" id="prevPhoto" aria-label="Vorige foto">‹</button><button class="photo-arrow next" id="nextPhoto" aria-label="Volgende foto">›</button><span class="photo-count">${photoIndex+1} / ${h.photos.length}</span><div class="dots">${h.photos.map((_,i)=>`<i class="${i===photoIndex?"on":""}"></i>`).join("")}</div></div><div class="house-info"><div class="topline" style="margin:0 0 5px"><span class="price">${euro(h.price)}</span><span class="pill">${h.url?"TE KOOP":"TE KOOP · DEMO"}</span></div><h2 style="font-size:19px;margin:0 0 5px">${escapeHTML(h.title)}</h2><div class="location">📍 ${escapeHTML(h.city)}, West-Vlaanderen</div><div class="facts"><span>🛏 ${h.beds} slaapkamers</span><span>🛁 ${h.baths} badkamers</span><span>📐 ${h.area} m²</span></div><div class="card-links"><button class="btn light" id="cardDetails">Bekijk volledige beschrijving</button><a class="btn soft" href="${escapeHTML(l.href)}" target="_blank" rel="noopener noreferrer" title="${escapeHTML(l.label)}">Naar website ↗</a></div></div>`;
+ $("prevPhoto").onclick=()=>changePhoto(-1);$("nextPhoto").onclick=()=>changePhoto(1);$("heroPhoto").onclick=()=>changePhoto(1);$("cardDetails").onclick=()=>openDetails(h);
+}
+function changePhoto(delta){photoIndex=(photoIndex+delta+activeHouse.photos.length)%activeHouse.photos.length;renderHouseCard()}
+function actLike(like){
+ const h=activeHouse;if(!h||!state)return;
+ const isMatch=like&&!!partner()&&!!state.partnerLikes[h.id];
+ if(isMatch)announced.add(h.id);
+ store.swipe(h.id,like,isMatch);
+ if(isMatch)showMatch(h);
+}
+$("rejectBtn").onclick=()=>actLike(false);$("likeBtn").onclick=()=>actLike(true);$("detailsBtn").onclick=()=>activeHouse&&openDetails(activeHouse);
+function resetDemoSwipes(){if(!confirm("Alle swipes van dit profiel opnieuw instellen?"))return;activeHouse=null;store.reset()}
+// Touch/mouse swipe support: right = bewaren, left = overslaan.
+let dragStart=null;
+$("swipeCard").addEventListener("pointerdown",e=>{if(e.target.closest("button,a"))return;dragStart={x:e.clientX,y:e.clientY}});
+$("swipeCard").addEventListener("pointerup",e=>{
+ if(!dragStart)return;
+ const dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;dragStart=null;
+ if(Math.abs(dx)>85&&Math.abs(dx)>Math.abs(dy)*1.25&&activeHouse)actLike(dx>0);
+});
+
+/* ---------- Match: hart boven een huis ---------- */
+const MATCH_ICON='<svg class="match-icon" viewBox="0 0 120 120" aria-hidden="true"><path class="heart" fill="#ff526b" d="M60 48C48 39 40 32 40 22.500 40 15.500 45.500 10 52 10c3.500 0 6.500 1.800 8 4.500C61.500 11.800 64.500 10 68 10c6.500 0 12 5.500 12 12.500C80 32 72 39 60 48Z"/><path fill="#172033" d="M60 52 18 85c-2 1.600-.9 4.500 1.500 4.500H28V108a5 5 0 0 0 5 5h54a5 5 0 0 0 5-5V89.500h8.500c2.400 0 3.500-2.900 1.500-4.500Z"/><path fill="#f3b84b" d="M52 113V95a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v18Z"/></svg>';
+function showMatch(h){
+ const host=$("matchHost"),close=()=>{host.innerHTML="";document.removeEventListener("keydown",esc)},esc=e=>{if(e.key==="Escape")close()};
+ host.innerHTML=`<div class="match-backdrop" role="dialog" aria-modal="true" aria-labelledby="matchTitle"><div class="match-box">${MATCH_ICON}<h2 id="matchTitle">Het is een match!</h2><p>Jij en ${escapeHTML(partnerName())} willen allebei deze woning.</p><div class="match-house"><img src="${escapeHTML(h.photos[0])}" alt=""><div><b>${euro(h.price)}</b><span>${escapeHTML(h.title)}</span><span>📍 ${escapeHTML(h.city)}</span></div></div><button class="btn primary full" id="matchNext">Verder swipen</button><button class="btn light full" id="matchOpen" style="margin-top:9px">Bekijk deze woning</button></div></div>`;
+ $("matchNext").onclick=close;$("matchOpen").onclick=()=>{close();openDetails(h)};document.addEventListener("keydown",esc);$("matchNext").focus();
+}
+function notifyMatch(ids,live){
+ const h=findHouse(ids[0]),one=ids.length===1,who=partnerName();
+ const title=one?"Nieuwe match!":ids.length+" nieuwe matches!";
+ const text=one?`${live?who+" bewaarde net ook":"Jullie willen allebei"}: ${h.title} in ${h.city}`:`Jij en ${who} bewaarden dezelfde woningen.`;
+ const host=$("toastHost"),el=document.createElement("button");el.className="toast";
+ el.innerHTML=`${MATCH_ICON}<span><b>${escapeHTML(title)}</b><span>${escapeHTML(text)}</span></span><i>Bekijk</i>`;
+ el.onclick=()=>{el.remove();$("modalHost").innerHTML=$("matchHost").innerHTML="";showView("matches")};
+ host.innerHTML="";host.appendChild(el);setTimeout(()=>el.remove(),12000);
+ if(navigator.vibrate)try{navigator.vibrate([120,60,120])}catch(e){}
+ if(document.hidden&&canNotify()&&Notification.permission==="granted")try{const n=new Notification("HuisMatch: "+title,{body:text,tag:"huismatch"});n.onclick=()=>{window.focus();showView("matches");n.close()}}catch(e){}
+}
+// Systeemmeldingen werken vanuit een webpagina enkel op computers; op gsm is er de melding in de app zelf.
+function canNotify(){return "Notification" in window&&matchMedia("(hover:hover) and (pointer:fine)").matches}
+function updateNotifyBtn(){$("notifyBtn").classList.toggle("hidden",!(partner()&&canNotify()&&Notification.permission==="default"))}
+$("notifyBtn").onclick=async()=>{await Notification.requestPermission();updateNotifyBtn()};
+
+/* ---------- Lijsten en details ---------- */
+function renderList(){
+ let ids=[],title="",sub="";const m=matches();
+ if(view==="mine"){ids=likes();title="Mijn favorieten";sub="Woningen die jij hebt bewaard."}
+ if(view==="other"){ids=Object.keys(state.partnerLikes);title="Favorieten van "+partnerName();sub="Woningen die "+partnerName()+" interessant vindt."}
+ if(view==="matches"){ids=m;title="Jullie matches";sub="Deze woningen hebben jullie allebei bewaard. 💚"}
+ $("listTitle").textContent=title;$("listSub").textContent=sub;
+ const houses=ids.map(findHouse).filter(Boolean);
+ $("houseGrid").innerHTML=houses.length?houses.map(h=>`<article class="mini-card"><div class="mini-photo"><img src="${escapeHTML(h.photos[0])}" alt="${escapeHTML(h.title)}">${m.includes(h.id)?`<span class="mini-match" title="Match">${MATCH_ICON}</span>`:""}</div><div class="mini-body"><div class="mini-price">${euro(h.price)}</div><b>${escapeHTML(h.title)}</b><p>📍 ${escapeHTML(h.city)} · ${h.beds} slaapkamers</p><button class="btn light" data-open="${escapeHTML(h.id)}">Bekijk details</button></div></article>`).join(""):'<div class="empty" style="grid-column:1/-1"><div class="emoji">🏡</div><h3>Nog geen woningen hier</h3><p>Ga naar Ontdekken en bewaar woningen die je aanspreken.</p></div>';
+ $("houseGrid").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openDetails(findHouse(b.dataset.open)));
+ if(view==="matches"){const n=unseen();if(n.length)store.setSeen(n,true)}
+}
+// Link naar de advertentie. Demo-woningen hebben er geen, dus die gaan naar het echte aanbod in die gemeente.
+function listingLink(h){
+ if(/^https:\/\//i.test(h.url||"")){let site=h.agency;if(!site)try{site=new URL(h.url).hostname.replace(/^www\./,"")}catch(e){site="de makelaar"}return {href:h.url,label:"Bekijk de advertentie op "+site,real:true}}
+ return {href:`https://www.immoweb.be/nl/zoeken/huis/te-koop/${encodeURIComponent(h.city.toLowerCase())}/${h.zip}`,label:`Huizen te koop in ${h.city} op Immoweb`,real:false};
+}
+function openDetails(h){
+ const l=listingLink(h),host=$("modalHost");
+ host.innerHTML=`<div class="modal-backdrop" id="backdrop"><div class="modal"><div class="modal-head"><span class="pill">${l.real?"KOOPWONING":"KOOPWONING · DEMO"}</span><button class="close" id="closeModal" aria-label="Sluiten">×</button></div><h2>${escapeHTML(h.title)}</h2><div class="price">${euro(h.price)}</div><p class="location">📍 ${escapeHTML(h.city)}, West-Vlaanderen</p><img id="modalPhoto" src="${escapeHTML(h.photos[0])}" alt="${escapeHTML(h.title)}"><div style="display:flex;gap:7px;flex-wrap:wrap;margin:5px 0 16px">${h.photos.map((p,i)=>`<button class="btn light" style="padding:7px 10px" data-photo="${i}">Foto ${i+1}</button>`).join("")}</div><div class="facts" style="margin-bottom:17px"><span>🛏 ${h.beds} slaapkamers</span><span>🛁 ${h.baths} badkamers</span><span>📐 ${h.area} m²</span><span>${escapeHTML(h.type)}</span></div><h3>Beschrijving</h3><p class="desc">${escapeHTML(h.desc)}</p><a class="btn primary full link-btn" href="${escapeHTML(l.href)}" target="_blank" rel="noopener noreferrer">${escapeHTML(l.label)} ↗</a>${l.real?"":'<p class="small" style="margin:10px 0 0">Dit is een fictieve demo-woning zonder eigen advertentie. De link toont het echte aanbod in deze gemeente.</p>'}</div></div>`;
+ $("closeModal").onclick=()=>host.innerHTML="";$("backdrop").onclick=e=>{if(e.target.id==="backdrop")host.innerHTML=""};
+ host.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>{$("modalPhoto").src=h.photos[Number(b.dataset.photo)]});
+}
+
+/* ---------- Start ---------- */
+(async()=>{
+ setSync(false);
+ $("modeNotice").innerHTML=store.cloud?"<b>Testversie</b> met voorbeeldwoningen. Je swipes worden gedeeld tussen je toestellen. Kies een wachtwoord dat je nergens anders gebruikt.":"<b>Testmodus:</b> de koppeling tussen toestellen staat nog niet aan. Alles blijft in deze browser bewaard. Gebruik hier geen wachtwoord dat je elders gebruikt.";
+ if(store.cloud)document.querySelectorAll("[data-profile]").forEach(b=>b.disabled=true);
+ try{const p=await store.init();if(p)enterApp(p);document.querySelectorAll("[data-profile]").forEach(b=>b.disabled=false)}
+ catch(e){showModeError(e.message)}
+})();
+</script>
+</body>
+</html>

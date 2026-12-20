@@ -1,0 +1,20 @@
+{
+  "rules": {
+    "claimed": {
+      ".read": true,
+      "$p": {
+        ".write": "auth != null && $p.matches(/^(maximax|juustisjuust|pe|ce|others)$/) && auth.token.email === $p + '@huismatch.example.com'",
+        ".validate": "newData.val() === true"
+      }
+    },
+    "profiles": {
+      "$p": {
+        ".read": "auth != null && $p.matches(/^(maximax|juustisjuust|pe|ce|others)$/) && auth.token.email === $p + '@huismatch.example.com'",
+        ".write": "auth != null && $p.matches(/^(maximax|juustisjuust|pe|ce|others)$/) && auth.token.email === $p + '@huismatch.example.com'",
+        "likes": {
+          ".read": "auth != null && (($p === 'maximax' && auth.token.email === 'juustisjuust@huismatch.example.com') || ($p === 'juustisjuust' && auth.token.email === 'maximax@huismatch.example.com') || ($p === 'pe' && auth.token.email === 'ce@huismatch.example.com') || ($p === 'ce' && auth.token.email === 'pe@huismatch.example.com'))"
+        }
+      }
+    }
+  }
+}
